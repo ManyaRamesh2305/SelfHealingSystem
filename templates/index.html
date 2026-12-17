@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-Healing Server System</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <h1 id="headline">Connecting…</h1>
+  <p>Kill a service and watch the system bring it back on its own.</p>
+  <section id="services"></section>
+  <h2>Incident timeline</h2>
+  <ul id="events"></ul>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const make = (tag, text) => Object.assign(document.createElement(tag), {textContent: text});
+const rows = {};
+
+function row(name) {
+  const el = make("article", ""), title = make("strong", name), state = make("span", ""),
+        info = make("small", ""), button = make("button", "Kill " + name + " service");
+  button.onclick = () => fetch("/api/kill/" + name, {method: "POST", headers: {"X-Demo": "1"}});
+  el.append(title, state, info, button);
+  $("services").append(el);
+  return rows[name] = {el, state, info, button};
+}
+
+async function refresh() {
+  try {
+    const data = await (await fetch("/api/status")).json();
+    for (const s of data.services) {
+      const r = rows[s.name] || row(s.name);
+      r.el.className = s.status;
+      r.state.textContent = {UP: "Running", DOWN: "Down", STARTING: "Starting", RESTARTING: "Restarting"}[s.status];
+      r.info.textContent = "Port " + s.port + ", restarted " + s.restarts + " times";
+      r.button.disabled = s.status !== "UP";
+    }
+    const bad = data.services.filter(s => s.status !== "UP").length;
+    $("headline").textContent = bad ? bad + " of " + data.services.length + " services not running" : "All systems running";
+    document.body.className = bad ? "alarm" : "";
+    const events = data.events.length ? data.events : ["No incidents yet. Kill a service to start one."];
+    $("events").replaceChildren(...events.map(e => Object.assign(make("li", e), {className: e.split(" - ")[1] || ""})));
+  } catch {
+    $("headline").textContent = "Dashboard stopped. Run py app.py again.";
+  }
+  setTimeout(refresh, 700);
+}
+refresh();
+</script>
+</body>
+</html>
