@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -21,7 +20,7 @@ pipeline {
         stage('Run Tests') {
             steps {
                 echo 'Running self-healing tests'
-                bat 'python -m pytest -v'
+                bat 'python -m pytest -v --junitxml=test-results.xml'
             }
         }
 
@@ -47,6 +46,12 @@ pipeline {
     }
 
     post {
+        always {
+            archiveArtifacts artifacts: 'test-results.xml',
+                             allowEmptyArchive: true,
+                             fingerprint: true
+        }
+
         success {
             echo 'CI/CD Pipeline completed successfully!'
         }
@@ -56,4 +61,5 @@ pipeline {
         }
     }
 }
+
 
