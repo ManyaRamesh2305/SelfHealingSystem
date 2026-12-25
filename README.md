@@ -54,3 +54,5 @@ All five tests passed successfully.
 
 ## Author
 Manya R
+Prarthana S
+Prarthana D
