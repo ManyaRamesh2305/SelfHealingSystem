@@ -52,6 +52,7 @@ The project includes five automated test cases using Pytest.
 
 All five tests passed successfully.
 Jenkins automatic build testing.
+Automatic Jenkins polling verification - Test 2.
 
 ## Author
 Manya R
