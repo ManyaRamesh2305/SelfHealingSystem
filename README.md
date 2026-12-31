@@ -51,6 +51,7 @@ Jenkins automates the following stages:
 The project includes five automated test cases using Pytest.
 
 All five tests passed successfully.
+Jenkins automatic build testing.
 
 ## Author
 Manya R
